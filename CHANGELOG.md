@@ -2,6 +2,20 @@
 
 All notable changes to this package. Versions follow [semantic versioning](https://semver.org/).
 
+## 1.2.0
+
+### Added
+
+- Battleship logic, used by both the arcade's backend and its frontend:
+  - `isValidShot`, `updateBoard`, `createRandomBoard` and `isGameComplete`, as required by the Project 3 brief.
+  - `canPlaceShip` and `isValidFleet` check ship placement, for drag-and-drop placement and for validating it on the server.
+  - `opponentView` removes the ships the opponent hasn't sunk yet, so the server can keep hidden information out of responses.
+  - `shipCells`, `shipAt`, `isSunk`, `BOARD_SIZE`, `FLEET`, and the `BattleshipBoard`, `Ship`, `ShipName` and `Shot` types.
+
+Nothing in the 2048 functions changed.
+
+> Note: 1.0.0 and 1.1.0 below were built during Project 2 but never published to npm. 1.2.0 is the first version on the registry.
+
 ## 1.1.0
 
 ### Added

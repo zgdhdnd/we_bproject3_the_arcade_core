@@ -39,6 +39,10 @@ export function shipCells(ship: Ship): [number, number][] {
 	);
 }
 
+export function shipAt(board: BattleshipBoard, x: number, y: number): Ship | undefined {
+	return board.ships.find((ship) => shipCells(ship).some(([cx, cy]) => cx === x && cy === y));
+}
+
 export function canPlaceShip(ships: Ship[], ship: Ship): boolean {
 	const cells = shipCells(ship);
 	if (!cells.every(([x, y]) => inBounds(x, y))) return false;
@@ -84,4 +88,33 @@ export function createRandomBoard(random: () => number = Math.random): Battleshi
 	}
 
 	return { ships, shots: [] };
+}
+
+export function isValidShot(board: BattleshipBoard, x: number, y: number): boolean {
+	return inBounds(x, y) && !board.shots.some((shot) => shot.x === x && shot.y === y);
+}
+
+export function updateBoard(board: BattleshipBoard, x: number, y: number): BattleshipBoard {
+	if (!isValidShot(board, x, y)) throw new RangeError(`Invalid shot at (${x}, ${y})`);
+
+	const hit = shipAt(board, x, y) !== undefined;
+	return {
+		ships: board.ships.map((ship) => ({ ...ship })),
+		shots: [...board.shots, { x, y, hit }]
+	};
+}
+
+export function isSunk(board: BattleshipBoard, ship: Ship): boolean {
+	return shipCells(ship).every(([x, y]) => board.shots.some((shot) => shot.x === x && shot.y === y));
+}
+
+export function isGameComplete(board: BattleshipBoard): boolean {
+	return board.ships.length > 0 && board.ships.every((ship) => isSunk(board, ship));
+}
+
+export function opponentView(board: BattleshipBoard): BattleshipBoard {
+	return {
+		ships: board.ships.filter((ship) => isSunk(board, ship)).map((ship) => ({ ...ship })),
+		shots: board.shots.map((shot) => ({ ...shot }))
+	};
 }
